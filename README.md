@@ -35,3 +35,28 @@ Muhammad Daffa Kusuma Atmaja
 4.Mengatur urutan dimainkannya lagu
 
 5.Menampilkan status dari aplikasi
+
+### Versi Web (`web/`)
+
+Versi web statis WayangWave (HTML + JavaScript, tanpa server/build). Fitur yang sama dengan versi C:
+LIST, PLAY SONG/ALBUM/PLAYLIST, QUEUE (tambah, hapus, tukar urutan, kosongkan, masukkan playlist),
+SONG NEXT/PREV, PLAYLIST (create, add, swap, remove, delete), STATUS (bar "sedang diputar"),
+serta LOAD/SAVE memakai **format file `.txt` yang sama** dengan folder `save/`. State juga tersimpan otomatis di browser.
+
+Optimasi:
+- **Pencarian instan dengan indeks prefix** (hash map `prefix kata → daftar ID lagu` + irisan biner).
+  Versi C memindai penyanyi → album → lagu satu per satu (O(jumlah lagu)); indeks hanya bergantung pada jumlah hasil.
+  Tombol **⚡ Benchmark** membandingkan keduanya pada 10k–300k lagu sintetis (±126× lebih cepat di 100k lagu).
+- Lookup `Penyanyi;Album;Lagu` → lagu O(1) memakai `Map` saat memuat queue/riwayat/playlist.
+- Cek duplikat lagu di playlist O(1) memakai `Set`.
+
+Jalankan lokal:
+
+```
+python -m http.server 8173 --directory web
+```
+
+Tes: `node web/core.test.js`
+
+Deploy: setiap push ke `main` otomatis terbit ke GitHub Pages lewat `.github/workflows/pages.yml`
+(aktifkan sekali di *Settings → Pages → Source: GitHub Actions*). Folder `web/` juga bisa langsung diunggah ke Netlify/Vercel.
