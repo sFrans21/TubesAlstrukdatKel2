@@ -43,10 +43,15 @@ LIST, PLAY SONG/ALBUM/PLAYLIST, QUEUE (tambah, hapus, tukar urutan, kosongkan, m
 SONG NEXT/PREV, PLAYLIST (create, add, swap, remove, delete), STATUS (bar "sedang diputar"),
 serta LOAD/SAVE memakai **format file `.txt` yang sama** dengan folder `save/`. State juga tersimpan otomatis di browser.
 
+Lagu benar-benar berbunyi: pratinjau 30 detik + cover album diambil otomatis dari iTunes Search API
+(gratis, tanpa API key). Penyanyi baru bisa ditambahkan lewat "+ penyanyi dari katalog" tanpa mengetik lagu satu per satu.
+Lagu yang tidak tersedia di katalog tetap bisa "diputar" dalam mode senyap.
+
 Optimasi:
 - **Pencarian instan dengan indeks prefix** (hash map `prefix kata → daftar ID lagu` + irisan biner).
   Versi C memindai penyanyi → album → lagu satu per satu (O(jumlah lagu)); indeks hanya bergantung pada jumlah hasil.
-  Tombol **⚡ Benchmark** membandingkan keduanya pada 10k–300k lagu sintetis (±126× lebih cepat di 100k lagu).
+  Tombol **Uji kecepatan** membandingkan keduanya pada 10k–300k lagu sintetis (ratusan kali lebih cepat di 100k lagu).
+- Metadata audio diambil **1 request per penyanyi** (bukan per lagu), dicocokkan ke pustaka, dan di-cache di browser.
 - Lookup `Penyanyi;Album;Lagu` → lagu O(1) memakai `Map` saat memuat queue/riwayat/playlist.
 - Cek duplikat lagu di playlist O(1) memakai `Set`.
 

@@ -4,60 +4,89 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>WayangWave</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎭</text></svg>">
+  <meta name="theme-color" content="#ECE5D8">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2315120F'/><path d='M16 5c5 4 7 9 7 13a7 7 0 0 1-14 0c0-4 2-9 7-13z' fill='%23C8501F'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1 class="logo">Wayang<span>Wave</span></h1>
-    <div class="search">
-      <input id="q" type="search" placeholder="Cari lagu, album, penyanyi…  ( / )" autocomplete="off" aria-label="Cari">
-      <span id="qstat" class="qstat"></span>
-    </div>
+  <header class="mast">
+    <a class="wordmark" href="#" data-act="home">Wayang<em>wave</em></a>
+    <p class="kicker">Katalog bunyi<br>IF2111 · Kel. 02</p>
+    <label class="find">
+      <span class="lbl">Cari</span>
+      <input id="q" type="search" placeholder="judul, album, penyanyi" autocomplete="off" spellcheck="false">
+      <output id="qstat"></output>
+    </label>
     <nav class="tools">
-      <label class="btn">Muat .txt<input id="file" type="file" accept=".txt,text/plain" hidden></label>
-      <button class="btn" data-act="save">Simpan .txt</button>
-      <button class="btn" data-act="reset">Reset</button>
-      <button class="btn accent" data-act="bench">⚡ Benchmark</button>
+      <label class="t">Muat<input id="file" type="file" accept=".txt,text/plain" hidden></label>
+      <button class="t" data-act="save">Simpan</button>
+      <button class="t" data-act="reset">Reset</button>
+      <button class="t" data-act="bench">Uji kecepatan</button>
     </nav>
   </header>
 
-  <aside class="left">
-    <h2>Penyanyi</h2>
-    <ul id="artists" class="nav"></ul>
-    <h2>Playlist</h2>
-    <form id="newpl" class="newpl"><input name="name" placeholder="Playlist baru…" aria-label="Nama playlist baru" maxlength="60"><button class="btn">+</button></form>
-    <ul id="playlists" class="nav"></ul>
+  <aside class="index">
+    <section>
+      <h6>Penyanyi</h6>
+      <ol id="artists" class="idx"></ol>
+      <form id="addartist" class="inline">
+        <input name="q" placeholder="+ penyanyi dari katalog" aria-label="Tambah penyanyi dari katalog iTunes" maxlength="80">
+      </form>
+    </section>
+    <section>
+      <h6>Daftar putar</h6>
+      <ol id="playlists" class="idx"></ol>
+      <form id="newpl" class="inline">
+        <input name="name" placeholder="+ daftar baru" aria-label="Nama daftar putar baru" maxlength="60">
+      </form>
+    </section>
   </aside>
 
   <main id="view" tabindex="-1"></main>
 
-  <aside class="right">
-    <div class="rhead"><h2>Antrian</h2><button class="link" data-act="qclear">Kosongkan</button></div>
-    <ol id="queue" class="mini"></ol>
-    <h2>Riwayat</h2>
-    <ol id="history" class="mini"></ol>
+  <aside class="kelir" aria-label="Sedang diputar">
+    <button class="t close" data-act="sheet">Tutup ↓</button>
+    <figure class="stage">
+      <div class="lamp" aria-hidden="true"></div>
+      <div id="cover" class="cover"></div>
+      <canvas id="wave" aria-hidden="true"></canvas>
+    </figure>
+    <div class="np">
+      <p id="npk" class="k"></p>
+      <h2 id="npt"></h2>
+      <p id="nps" class="sub"></p>
+    </div>
+    <div class="transport">
+      <button data-act="prev" aria-label="Sebelumnya" title="Sebelumnya (Shift+←)"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+      <button data-act="toggle" id="toggle" class="pp" aria-label="Putar" title="Putar/jeda (Spasi)"><svg viewBox="0 0 24 24"><path id="ppath" d="M8 5l11 7-11 7z"/></svg></button>
+      <button data-act="next" aria-label="Berikutnya" title="Berikutnya (Shift+→)"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+    </div>
+    <div class="time"><span id="t0">0:00</span><div id="bar" class="bar"><i></i></div><span id="t1">0:00</span></div>
+    <section class="list">
+      <div class="lh"><h6>Antrian</h6><button class="t" data-act="qclear">Kosongkan</button></div>
+      <ol id="queue"></ol>
+    </section>
+    <section class="list">
+      <div class="lh"><h6>Riwayat</h6></div>
+      <ol id="history"></ol>
+    </section>
   </aside>
 
-  <footer>
-    <div id="now" class="now"></div>
-    <div class="controls">
-      <button data-act="prev" title="Sebelumnya (Shift+←)" aria-label="Sebelumnya">⏮</button>
-      <button data-act="toggle" id="toggle" class="play" title="Putar/Jeda (Spasi)" aria-label="Putar/Jeda">▶</button>
-      <button data-act="next" title="Berikutnya (Shift+→)" aria-label="Berikutnya">⏭</button>
-    </div>
-    <div class="progress"><span id="t0">0:00</span><div class="bar" id="bar"><i></i></div><span id="t1">0:00</span></div>
-  </footer>
-
   <dialog id="bench">
-    <h2>⚡ Benchmark pencarian</h2>
-    <p>Membuat pustaka sintetis lalu menjalankan kueri yang sama dengan dua cara: <b>scan linear</b> (seperti versi C, memeriksa setiap lagu) dan <b>indeks prefix</b> (hash map prefix kata → daftar ID lagu, lalu irisan biner).</p>
-    <label>Jumlah lagu
-      <select id="bsize"><option>10000</option><option selected>100000</option><option>300000</option></select>
-    </label>
-    <button class="btn accent" id="brun">Jalankan</button>
+    <p class="k">Uji kecepatan pencarian</p>
+    <h2>Pindai linear <em>vs</em> indeks prefix</h2>
+    <p class="body">Pustaka sintetis dibuat di browser, lalu kueri yang sama dijalankan dua cara: memeriksa setiap lagu satu per satu (cara versi C), dan membaca indeks <code>prefix kata → daftar ID lagu</code> lalu mengiris daftar dengan pencarian biner.</p>
+    <div class="brow">
+      <label>Jumlah lagu
+        <select id="bsize"><option value="10000">10.000</option><option value="100000" selected>100.000</option><option value="300000">300.000</option></select>
+      </label>
+      <button class="t solid" id="brun">Jalankan</button>
+    </div>
     <div id="bout" class="bout"></div>
-    <form method="dialog"><button class="btn">Tutup</button></form>
+    <form method="dialog"><button class="t">Tutup</button></form>
   </dialog>
 
   <div id="toast" role="status" aria-live="polite"></div>
